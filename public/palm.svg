@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 68">
+  <g fill="#bb8f41">
+    <path d="M32 23C27 12 22 7 12 8c7-6 18-4 20 8 2-12 13-14 20-8-10-1-15 4-20 15Z"/>
+    <path id="leaf" d="M31 22C22 18 10 17 1 26 4 14 19 6 31 22Zm0 1C21 24 12 31 8 42c-3-12 9-24 23-19Zm0 1q-9 9-11 22c-4-10 1-19 11-22Z"/>
+    <use href="#leaf" transform="translate(64) scale(-1 1)"/>
+    <path d="M31 23h2q0 29 6 37H25q6-8 6-37Zm-15 40q17-4 32 0H16Z"/>
+    <path d="M32 0q.7 5 4 5-3.3.7-4 5-.7-4.3-4-5 3.3 0 4-5Z"/>
+  </g>
+  <g fill="#326149">
+    <ellipse cx="26" cy="34" rx="2.6" ry="5" transform="rotate(18 26 34)"/>
+    <ellipse cx="38" cy="34" rx="2.6" ry="5" transform="rotate(-18 38 34)"/>
+    <path d="M26 56C17 58 9 54 5 44c12 0 18 3 21 11-4-4-9-6-14-8l14 9ZM38 56c9 2 17-2 21-12-12 0-18 3-21 11 4-4 9-6 14-8l-14 9Z"/>
+  </g>
+</svg>
