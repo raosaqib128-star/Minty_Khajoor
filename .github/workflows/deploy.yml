@@ -1,0 +1,80 @@
+name: Deploy Khajoor Mintz to Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      entry: ${{ steps.check.outputs.entry }}
+      styles: ${{ steps.check.outputs.styles }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Type-check and build for /Minty_Khajoor/
+        run: |
+          npm exec -- tsc --noEmit
+          npm exec -- vite build --config vite.pages.config.ts
+      - name: Check the Pages artifact
+        id: check
+        run: node scripts/check-pages.mjs
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ./dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Verify the published HTML and its built assets
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+          ENTRY: ${{ needs.build.outputs.entry }}
+          STYLES: ${{ needs.build.outputs.styles }}
+        run: |
+          set -eu
+          site="${SITE%/}/"
+          test -n "$ENTRY" && test -n "$STYLES"
+          for attempt in {1..12}; do
+            if curl -fsSL --max-time 20 "${site}?build=${GITHUB_SHA}" -o page.html &&
+               grep -Fq "/Minty_Khajoor/$ENTRY" page.html &&
+               grep -Fq "/Minty_Khajoor/$STYLES" page.html &&
+               curl -fsSL --max-time 20 "${site}${ENTRY}" -o /dev/null &&
+               curl -fsSL --max-time 20 "${site}${STYLES}" -o /dev/null; then
+              echo "Verified $site for $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Pages is not serving the expected production build at $site"
+          exit 1
